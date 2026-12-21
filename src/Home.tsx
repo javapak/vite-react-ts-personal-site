@@ -1,7 +1,7 @@
 import { Text, Title } from '@mantine/core';
 import type { ComponentType } from 'react';
 import { Logo } from './vectorheart/Logo';
-import { FLAGSHIP_PROJECTS, PROFILE } from './data/portfolio';
+import { PROFILE } from './data/portfolio';
 import { SectionNav } from './SectionNav';
 import About from './sections/About';
 import Experience from './sections/Experience';
