@@ -3,9 +3,6 @@ import { useEffect, useState } from 'react';
 
 export type NavSection = { id: string; label: string };
 
-// Sticky in-page nav. The current section is the last one whose top has
-// scrolled past 35% of the viewport; at the page bottom, see below.
-// On phones the links collapse behind a toggle that shows the current section.
 export function SectionNav({ sections }: { sections: NavSection[] }) {
   const [current, setCurrent] = useState<string>();
   const [open, setOpen] = useState(false);
