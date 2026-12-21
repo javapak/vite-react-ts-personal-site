@@ -13,6 +13,7 @@
   overflow-y: scroll;
 }
 
+
 body {
   margin: 0;
   min-width: 320px;
@@ -71,6 +72,15 @@ div.HomeDiv {
   color: var(--vh-paper);
 }
 .HeroLogo { display: block; width: 100%; max-width: 380px; height: auto; }
+
+/* rails behind the stencil: an ink field with dim ink rails, so the plate stays black */
+.HeroMark { position: relative; isolation: isolate; }
+.HeroMark > .vh-bg {
+  position: absolute;
+  --vh-base: var(--vh-ink);
+  --vh-line: color-mix(in srgb, var(--vh-paper) 12%, var(--vh-ink));
+}
+.HeroMark > .vh-rails::after { background: linear-gradient(var(--vh-paper) 50%, var(--vh-pop) 0) 0 0 / 100% 560px; }
 
 @media (max-width: 660px) {
   .Hero { grid-template-columns: minmax(0, 1fr); }
