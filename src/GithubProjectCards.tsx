@@ -1,8 +1,9 @@
 import { Octokit } from "octokit";
-import { Loader, SimpleGrid, Container, Anchor, Center, Text, Space, Stack } from "@mantine/core"
+import { Loader, SimpleGrid, Text } from "@mantine/core"
 import { useEffect, useState } from "react";
 
-const octokit = new Octokit({auth: import.meta.env.GITHUB_API});
+// Public, unauthenticated requests: a token would be shipped to every visitor.
+const octokit = new Octokit();
 export const SVGComponent = () => (
     <svg
       aria-hidden="true"
@@ -12,66 +13,63 @@ export const SVGComponent = () => (
       data-view-component="true"
       className="octicon octicon-mark-github"
     >
-        <path fill="white" d="M12.5.75C6.146.75 1 5.896 1 12.25c0 5.089 3.292 9.387 7.863 10.91.575.101.79-.244.79-.546 0-.273-.014-1.178-.014-2.142-2.889.532-3.636-.704-3.866-1.35-.13-.331-.69-1.352-1.18-1.625-.402-.216-.977-.748-.014-.762.906-.014 1.553.834 1.769 1.179 1.035 1.74 2.688 1.25 3.349.948.1-.747.402-1.25.733-1.538-2.559-.287-5.232-1.279-5.232-5.678 0-1.25.445-2.285 1.178-3.09-.115-.288-.517-1.467.115-3.048 0 0 .963-.302 3.163 1.179.92-.259 1.897-.388 2.875-.388.977 0 1.955.13 2.875.388 2.2-1.495 3.162-1.179 3.162-1.179.633 1.581.23 2.76.115 3.048.733.805 1.179 1.825 1.179 3.09 0 4.413-2.688 5.39-5.247 5.678.417.36.776 1.05.776 2.128 0 1.538-.014 2.774-.014 3.162 0 .302.216.662.79.547C20.709 21.637 24 17.324 24 12.25 24 5.896 18.854.75 12.5.75Z" />
+        <path fill="currentColor" d="M12.5.75C6.146.75 1 5.896 1 12.25c0 5.089 3.292 9.387 7.863 10.91.575.101.79-.244.79-.546 0-.273-.014-1.178-.014-2.142-2.889.532-3.636-.704-3.866-1.35-.13-.331-.69-1.352-1.18-1.625-.402-.216-.977-.748-.014-.762.906-.014 1.553.834 1.769 1.179 1.035 1.74 2.688 1.25 3.349.948.1-.747.402-1.25.733-1.538-2.559-.287-5.232-1.279-5.232-5.678 0-1.25.445-2.285 1.178-3.09-.115-.288-.517-1.467.115-3.048 0 0 .963-.302 3.163 1.179.92-.259 1.897-.388 2.875-.388.977 0 1.955.13 2.875.388 2.2-1.495 3.162-1.179 3.162-1.179.633 1.581.23 2.76.115 3.048.733.805 1.179 1.825 1.179 3.09 0 4.413-2.688 5.39-5.247 5.678.417.36.776 1.05.776 2.128 0 1.538-.014 2.774-.014 3.162 0 .302.216.662.79.547C20.709 21.637 24 17.324 24 12.25 24 5.896 18.854.75 12.5.75Z" />
     </svg>
   );
 
   async function getProjectsFromUsername(username: string) {
-    const projects = (await octokit.rest.repos.listForUser({ username })).data;
-    return projects;
+    const projects = (await octokit.rest.repos.listForUser({ username, sort: 'pushed', per_page: 100 })).data;
+    return projects.filter((p) => !p.fork && !p.archived);
 }
 
 
-export function GitHubProjectCard({project, username}: {project: Record<string, any>; username: string}) {
+type Repo = Awaited<ReturnType<typeof getProjectsFromUsername>>[number];
+
+export function GitHubProjectCard({project, username}: {project: Repo; username: string}) {
     const name = project.name;
     const description = project.description;
-    const dateCreated = project.created_at;
+    const dateCreated = project.created_at && new Date(project.created_at).toLocaleDateString(undefined, {year: 'numeric', month: 'short'});
     const url = project.html_url;
 
-    return (<Container className="GithubCardContainer">
-        <div className="GithubCardLogoTitle">
-            <SVGComponent />
-            <Center>
-                <Anchor className="TitleAnchor" variant="gradient" gradient={{from: 'white', to: "blue"}} href={url}>{name}
-                </Anchor>
-                <Text className="AuthorOwnerGithubCard">by {username}</Text>
-            </Center>
-        </div>
-        <Space h='md'/>
-        <Stack>
-        <div className="GithubCardDescription">
-            <Text>{description}</Text>
-        </div>
-            <Text className="GithubCardCreatedDate">created {dateCreated}</Text>
-        </Stack>
-
-        
-    </Container>);
-
+    return (
+        <a className="vh-card GithubCard" href={url} target="_blank" rel="noreferrer">
+            <div className="GithubCardLogoTitle">
+                <SVGComponent />
+                <Text className="GithubCardTitle">{name}</Text>
+            </div>
+            <Text size="sm">by {username}</Text>
+            <Text className="GithubCardDescription">{description}</Text>
+            {dateCreated && <Text size="sm">created {dateCreated}</Text>}
+        </a>
+    );
 }
 
 export default function GithubProjectCards({username}: {username: string}) {
-    const [projects, setProjects] = useState<Record<string, any>>(); 
+    const [projects, setProjects] = useState<Repo[]>();
+    const [failed, setFailed] = useState(false);
+
     useEffect(() => {
-        getProjectsFromUsername(username).then((projects) => {
-            if (projects.length > 0) {
-                setProjects(projects);  
-            }
-        })
-    }, []);
+        getProjectsFromUsername(username).then(setProjects, () => setFailed(true));
+    }, [username]);
 
+    if (failed) {
+        return (
+            <Text>
+                GitHub didn't respond just now. You can browse every repository at{' '}
+                <a className="vh-link" href={`https://github.com/${username}`} target="_blank" rel="noreferrer">
+                    github.com/{username}
+                </a>.
+            </Text>
+        );
+    }
 
-    return (<div>{projects ? (
-    <div>
-        <SimpleGrid cols={{base: 1, sm:1, md: 2, lg: 4}}> 
-            {projects.map((project: Record<string, any>) => {
-               return <GitHubProjectCard username={username} key={project.html_url}project={project}/>
-            })}
+    if (!projects) return <Loader />;
+
+    return (
+        <SimpleGrid cols={{base: 1, sm: 2, lg: 3}} spacing="lg">
+            {projects.map((project) => (
+                <GitHubProjectCard username={username} key={project.html_url} project={project}/>
+            ))}
         </SimpleGrid>
-    </div>) : <Loader /> }</div>
-    )
-
-
-    
+    );
 }
-

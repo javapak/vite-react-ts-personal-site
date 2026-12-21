@@ -1,11 +1,23 @@
-import {Title} from '@mantine/core'
+import { Text, Title } from '@mantine/core';
 import ContentAccordion from './ContentAccordion';
-import './index.css'
+import { Logo } from './vectorheart/Logo';
+import { PROFILE } from './data/portfolio';
+
 export default function Home() {
     return (
         <div className='HomeDiv'>
-        <Title className="puff-in-tl" style={{padding: 50}} order={1}>Alex Pakis</Title>
-        <ContentAccordion />
+            <header className='Hero'>
+                <div className='HeroName vh-cut'>
+                    <Text className='Eyebrow'>{PROFILE.headline}</Text>
+                    <Title order={1}>{PROFILE.displayName}</Title>
+                    <Text fw={600} mt='sm'>{PROFILE.availability}</Text>
+                </div>
+                <div className='HeroMark vh-cut'>
+                    <Logo className='HeroLogo craft' />
+                </div>
+            </header>
+
+            <ContentAccordion />
         </div>
     );
 }
