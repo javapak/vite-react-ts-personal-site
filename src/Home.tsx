@@ -1,5 +1,4 @@
-import { Button, Group, Text, Title } from '@mantine/core';
-import { IconExternalLink } from '@tabler/icons-react';
+import { Text, Title } from '@mantine/core';
 import type { ComponentType } from 'react';
 import { Logo } from './vectorheart/Logo';
 import { FLAGSHIP_PROJECTS, PROFILE } from './data/portfolio';
@@ -22,7 +21,6 @@ const SECTIONS: { id: string; label: string; Section: ComponentType }[] = [
   { id: 'contact', label: 'Contact', Section: Contact },
 ];
 
-const LIVE_DEMOS = FLAGSHIP_PROJECTS.filter((p) => p.liveUrl);
 
 export default function Home() {
     return (
