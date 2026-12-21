@@ -11,7 +11,6 @@ import './index.css'
 function App() {
 
   return (
-    // use forceColorScheme='dark' with the night livery
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} forceColorScheme='light'>
       <VhBackground variant='grid' />
       <div className='vh-progress' />

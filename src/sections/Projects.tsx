@@ -1,4 +1,4 @@
-import { Badge, Button, Group, List, SimpleGrid, Tabs, Text, Title } from '@mantine/core';
+import { Badge, Button, Group, List, SimpleGrid, Text, Title } from '@mantine/core';
 import { IconExternalLink } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
@@ -80,38 +80,39 @@ function Secondary({ p }: { p: SecondaryProject }) {
 
 export default function Projects() {
   const [category, setCategory] = useState<ProjectCategory>('All');
+  // The GitHub listing costs an API call, so it only loads when asked for.
+  const [showRepos, setShowRepos] = useState(false);
   const shown = SECONDARY_PROJECTS.filter((p) => category === 'All' || p.category === category);
 
   return (
-    <Tabs defaultValue="flagship" keepMounted={false}>
-      <Tabs.List>
-        <Tabs.Tab value="flagship">Flagship</Tabs.Tab>
-        <Tabs.Tab value="more">More Projects</Tabs.Tab>
-        <Tabs.Tab value="repos">All Repos</Tabs.Tab>
-      </Tabs.List>
+    <>
+      <div className="FlagshipList">
+        {FLAGSHIP_PROJECTS.map((p) => <Flagship key={p.id} p={p} />)}
+      </div>
 
-      <Tabs.Panel value="flagship" pt="lg">
-        <div className="FlagshipList">
-          {FLAGSHIP_PROJECTS.map((p) => <Flagship key={p.id} p={p} />)}
-        </div>
-      </Tabs.Panel>
+      <Title order={3} className="SubTitle">More Projects</Title>
+      <div className="Filter" role="group" aria-label="Filter projects by category">
+        {CATEGORIES.map((c) => (
+          <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+      <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg" mt="lg">
+        {shown.map((p) => <Secondary key={p.id} p={p} />)}
+      </SimpleGrid>
 
-      <Tabs.Panel value="more" pt="lg">
-        <div className="Filter" role="group" aria-label="Filter projects by category">
-          {CATEGORIES.map((c) => (
-            <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>
-              {c}
-            </button>
-          ))}
-        </div>
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg" mt="lg">
-          {shown.map((p) => <Secondary key={p.id} p={p} />)}
-        </SimpleGrid>
-      </Tabs.Panel>
-
-      <Tabs.Panel value="repos" pt="lg">
+      <Title order={3} className="SubTitle">All Repositories</Title>
+      {showRepos ? (
         <GithubProjectCards username={PROFILE.githubHandle} />
-      </Tabs.Panel>
-    </Tabs>
+      ) : (
+        <Group gap="lg">
+          <Button onClick={() => setShowRepos(true)}>Load from GitHub</Button>
+          <a className="vh-link" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
+            github.com/{PROFILE.githubHandle}
+          </a>
+        </Group>
+      )}
+    </>
   );
 }

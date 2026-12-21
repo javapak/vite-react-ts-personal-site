@@ -227,7 +227,7 @@
 @supports (animation-timeline: scroll()) {
   .vh-progress {
     display: block; position: fixed; inset: 0 0 auto; z-index: 10; height: 6px;
-    background: var(--vh-ink); transform-origin: 0 50%;
+    background: var(--vh-pop); transform-origin: 0 50%;
     animation: vh-fill linear both; animation-timeline: scroll(root);
   }
 }
