@@ -1,11 +1,14 @@
+import { IconMenu2, IconX } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 
 export type NavSection = { id: string; label: string };
 
 // Sticky in-page nav. The current section is the last one whose top has
 // scrolled past 35% of the viewport; at the page bottom, see below.
+// On phones the links collapse behind a toggle that shows the current section.
 export function SectionNav({ sections }: { sections: NavSection[] }) {
   const [current, setCurrent] = useState<string>();
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -35,18 +38,33 @@ export function SectionNav({ sections }: { sections: NavSection[] }) {
     };
   }, [sections]);
 
-  // On narrow screens the nav scrolls sideways; keep the current link in view.
   useEffect(() => {
-    if (!current) return;
-    const link = document.querySelector<HTMLElement>(`.SectionNav a[href="#${current}"]`);
-    link?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [current]);
+    if (!open) return;
+    const close = (e: KeyboardEvent | PointerEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest('.SectionNav')) setOpen(false);
+    };
+    window.addEventListener('keydown', close);
+    window.addEventListener('pointerdown', close);
+    return () => {
+      window.removeEventListener('keydown', close);
+      window.removeEventListener('pointerdown', close);
+    };
+  }, [open]);
+
+  const currentLabel = sections.find((s) => s.id === current)?.label ?? 'Sections';
 
   return (
-    <nav className='SectionNav' aria-label='Sections'>
-      <div className='vh-nav'>
+    <nav className='SectionNav' aria-label='Sections' data-open={open || undefined}>
+      <button type='button' className='SectionNavToggle' aria-expanded={open} aria-controls='section-links'
+        onClick={() => setOpen((o) => !o)}>
+        <span>{currentLabel}</span>
+        {open ? <IconX size={22} /> : <IconMenu2 size={22} />}
+        <span className='visually-hidden'>{open ? 'Close section menu' : 'Open section menu'}</span>
+      </button>
+      <div id='section-links' className='vh-nav'>
         {sections.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} aria-current={current === id ? 'location' : undefined}>
+          <a key={id} href={`#${id}`} aria-current={current === id ? 'location' : undefined}
+            onClick={() => setOpen(false)}>
             {label}
           </a>
         ))}
